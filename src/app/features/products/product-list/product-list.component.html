@@ -1,0 +1,436 @@
+<mat-toolbar
+  class="category-toolbar"
+>
+
+  <div
+    class="category-list-container"
+  >
+
+    <a
+      routerLink="/"
+      class="category-link"
+      routerLinkActive="active-category"
+      [routerLinkActiveOptions]="{
+        exact: true
+      }"
+      (click)="scrollToProducts()"
+    >
+      TODOS LOS PRODUCTOS
+    </a>
+
+    <span
+      class="category-separator"
+    >
+      |
+    </span>
+
+    <ng-container
+      *ngIf="
+        categories$
+        | async
+        as categories
+      "
+    >
+
+      <ng-container
+        *ngFor="
+          let category
+          of categories;
+          let last = last
+        "
+      >
+
+        <a
+          [routerLink]="[
+            '/productos/categoria',
+            category.id
+          ]"
+          class="category-link"
+          routerLinkActive="active-category"
+          (click)="scrollToProducts()"
+        >
+          {{
+            category.nombre
+            | uppercase
+          }}
+        </a>
+
+        <span
+          class="category-separator"
+          *ngIf="!last"
+        >
+          |
+        </span>
+
+      </ng-container>
+
+    </ng-container>
+
+  </div>
+
+</mat-toolbar>
+
+
+<!-- =========================
+     BUSCADOR
+     ========================= -->
+
+<div class="search-wrapper">
+
+  <div class="search-bar">
+
+    <mat-form-field
+      appearance="outline"
+      class="full-width-search"
+    >
+
+      <mat-label>
+        Buscar por nombre, marca, autor o código
+      </mat-label>
+
+      <input
+        matInput
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="
+          onSearchTermChange()
+        "
+        (keyup.enter)="
+          executeSearch()
+        "
+        placeholder="Ej: Java, Kingston, Natalia Campos, HUB-DEMO-020"
+      >
+
+      <button
+        mat-icon-button
+        matSuffix
+        (click)="executeSearch()"
+      >
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+      </button>
+
+    </mat-form-field>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     BANNER + MÁS VENDIDOS
+     ========================= -->
+
+<ng-container
+  *ngIf="!searchTerm.trim()"
+>
+
+  <div class="main-banner-wrapper">
+
+    <a
+      [routerLink]="[
+        '/productos',
+        1
+      ]"
+      class="main-banner-link"
+    >
+
+      <img
+        src="assets/img/bannerprincipal.png"
+        alt="Banner principal de Librería Huber"
+        class="main-banner-image"
+      >
+
+    </a>
+
+  </div>
+
+
+  <div class="page-content-wrapper">
+
+    <ng-container
+      *ngIf="
+        topSellingProducts$
+        | async
+        as topProducts
+      "
+    >
+
+      <div
+        *ngIf="
+          topProducts.length > 0
+        "
+        class="top-selling-section"
+      >
+
+        <h2
+          class="section-title"
+        >
+          Productos Más Vendidos
+        </h2>
+
+        <div
+          class="top-selling-grid"
+        >
+
+          <mat-card
+            class="top-selling-card"
+            *ngFor="
+              let product
+              of topProducts
+            "
+          >
+
+            <img
+              [src]="
+                product.imagenUrl
+                ||
+                'https://placehold.co/400x400/E0E0E0/212121?text=Sin+Imagen'
+              "
+              alt="Imagen de {{ product.nombre }}"
+              class="top-selling-image"
+              (click)="
+                viewProductDetail(
+                  product.id
+                )
+              "
+            >
+
+            <mat-card-content
+              class="top-selling-content"
+            >
+
+              <h3
+                class="top-selling-title"
+                (click)="
+                  viewProductDetail(
+                    product.id
+                  )
+                "
+              >
+                {{ product.nombre }}
+              </h3>
+
+              <p
+                class="top-selling-author"
+              >
+                {{ product.marca }}
+              </p>
+
+              <p
+                class="top-selling-price"
+              >
+                {{
+                  product.precio
+                  | currency:
+                    'S/.':
+                    'symbol':
+                    '1.2-2'
+                }}
+              </p>
+
+            </mat-card-content>
+
+          </mat-card>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</ng-container>
+
+
+<!-- =========================
+     PRODUCTOS
+     ========================= -->
+
+<div
+  id="products-section"
+  class="page-content-wrapper"
+>
+
+  <ng-container
+    *ngIf="
+      !(products$ | async)
+      && !errorMessage
+    "
+  >
+
+    <div
+      class="loading-spinner"
+    >
+
+      <mat-spinner>
+      </mat-spinner>
+
+      <p>
+        Cargando productos...
+      </p>
+
+    </div>
+
+  </ng-container>
+
+
+  <div
+    *ngIf="errorMessage"
+    class="error-message"
+  >
+
+    <p>
+      {{ errorMessage }}
+    </p>
+
+    <button
+      mat-raised-button
+      color="warn"
+      (click)="loadProducts()"
+    >
+      Reintentar
+    </button>
+
+  </div>
+
+
+  <ng-container
+    *ngIf="
+      products$
+      | async
+      as products
+    "
+  >
+
+    <div
+      *ngIf="
+        products.length > 0;
+        else noResults
+      "
+      class="product-grid"
+    >
+
+      <div
+        *ngFor="
+          let product
+          of products
+        "
+        class="product-card-wrapper"
+      >
+
+        <mat-card
+          class="product-card"
+          [routerLink]="[
+            '/productos',
+            product.id
+          ]"
+        >
+
+          <img
+            mat-card-image
+            [src]="
+              product.imagenUrl
+              ||
+              'https://placehold.co/400x400/E0E0E0/212121?text=Sin+Imagen'
+            "
+            alt="Imagen de {{ product.nombre }}"
+            class="product-image"
+          >
+
+          <mat-card-content
+            class="product-content"
+          >
+
+            <h3
+              class="product-title"
+            >
+              {{ product.nombre }}
+            </h3>
+
+            <p
+              class="product-author"
+            >
+              {{ product.marca }}
+            </p>
+
+            <p
+              class="product-price"
+            >
+              {{
+                product.precio
+                | currency:
+                  'S/.':
+                  'symbol':
+                  '1.2-2'
+              }}
+            </p>
+
+          </mat-card-content>
+
+
+          <div
+            class="slide-up-actions"
+          >
+
+            <button
+              mat-button
+              class="add-to-cart-button"
+              [disabled]="
+                product.stock === 0
+              "
+              (click)="
+                $event.preventDefault();
+                $event.stopPropagation();
+                addToCart(product)
+              "
+            >
+
+              <mat-icon>
+                add_shopping_cart
+              </mat-icon>
+
+              <span>
+                {{
+                  product.stock === 0
+                  ? 'Agotado'
+                  : 'Añadir al Carrito'
+                }}
+              </span>
+
+            </button>
+
+          </div>
+
+        </mat-card>
+
+      </div>
+
+    </div>
+
+
+    <ng-template
+      #noResults
+    >
+
+      <div
+        *ngIf="!errorMessage"
+        class="no-results"
+      >
+
+        <p>
+          No se encontraron productos
+          que coincidan con tu búsqueda
+          o filtro.
+        </p>
+
+      </div>
+
+    </ng-template>
+
+  </ng-container>
+
+</div>

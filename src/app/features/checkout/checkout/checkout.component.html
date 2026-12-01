@@ -1,0 +1,360 @@
+<div class="checkout-page-wrapper">
+
+  <div class="checkout-card">
+
+    <div class="order-summary-panel">
+
+      <h2 class="order-summary-title">
+        Resumen del Pedido
+      </h2>
+
+      <div class="order-items-scroll">
+
+        <ul
+          *ngIf="
+            cartItems.length > 0;
+            else emptyCart
+          "
+          class="order-items-list"
+        >
+
+          <li
+            *ngFor="let item of cartItems"
+            class="order-item"
+          >
+
+            <img
+              [src]="
+                item.imagenUrl
+                || 'https://placehold.co/80x80?text=Sin+Imagen'
+              "
+              [alt]="item.nombre"
+              class="order-item-image"
+            >
+
+            <div class="order-item-details">
+
+              <p class="order-item-title">
+                {{ item.nombre }}
+              </p>
+
+              <p class="order-item-quantity">
+                Cantidad:
+                {{ item.quantity }}
+              </p>
+
+            </div>
+
+            <p class="order-item-price">
+              {{
+                item.precio
+                * item.quantity
+                | currency:'S/':'symbol':'1.2-2'
+              }}
+            </p>
+
+          </li>
+
+        </ul>
+
+        <ng-template #emptyCart>
+
+          <div class="empty-cart-message">
+
+            <p class="empty-cart-text">
+              Tu carrito está vacío.
+            </p>
+
+          </div>
+
+        </ng-template>
+
+      </div>
+
+      <div class="order-summary-footer">
+
+        <div class="order-subtotal">
+
+          <span>
+            Subtotal:
+          </span>
+
+          <span>
+            {{
+              cartSubtotal
+              | currency:'S/':'symbol':'1.2-2'
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="payment-info-panel">
+
+      <h2 class="payment-info-title">
+        Información de Pago
+      </h2>
+
+      <div
+        *ngIf="loading"
+        class="loading-container"
+      >
+        <mat-spinner></mat-spinner>
+      </div>
+
+      <form
+        [formGroup]="checkoutForm"
+        (ngSubmit)="handlePayment()"
+        class="payment-form"
+        *ngIf="
+          !loading
+          && !paymentSuccess
+        "
+      >
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width-field"
+        >
+
+          <mat-label>
+            Nombre Completo
+          </mat-label>
+
+          <input
+            matInput
+            formControlName="nombre"
+            placeholder="Juan Pérez"
+          >
+
+          <mat-error
+            *ngIf="checkoutForm.get('nombre')?.hasError('required')"
+          >
+            Campo obligatorio.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('nombre')?.hasError('minlength')"
+          >
+            Debe tener al menos 5 caracteres.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('nombre')?.hasError('maxlength')"
+          >
+            Máximo 50 caracteres.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('nombre')?.hasError('pattern')"
+          >
+            Ingrese un nombre válido.
+          </mat-error>
+
+        </mat-form-field>
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width-field"
+        >
+
+          <mat-label>
+            Dirección
+          </mat-label>
+
+          <input
+            matInput
+            formControlName="direccion"
+            placeholder="Av. La República 150"
+          >
+
+          <mat-error
+            *ngIf="checkoutForm.get('direccion')?.hasError('required')"
+          >
+            Campo obligatorio.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('direccion')?.hasError('minlength')"
+          >
+            Debe tener al menos 10 caracteres.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('direccion')?.hasError('maxlength')"
+          >
+            Máximo 100 caracteres.
+          </mat-error>
+
+          <mat-error
+            *ngIf="checkoutForm.get('direccion')?.hasError('pattern')"
+          >
+            Ingrese una dirección válida.
+          </mat-error>
+
+        </mat-form-field>
+
+        <div class="grid-2-cols">
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width-field"
+          >
+
+            <mat-label>
+              Ciudad
+            </mat-label>
+
+            <input
+              matInput
+              formControlName="ciudad"
+              placeholder="Lima"
+            >
+
+            <mat-error
+              *ngIf="checkoutForm.get('ciudad')?.hasError('required')"
+            >
+              Campo obligatorio.
+            </mat-error>
+
+            <mat-error
+              *ngIf="checkoutForm.get('ciudad')?.hasError('minlength')"
+            >
+              Debe tener al menos 3 caracteres.
+            </mat-error>
+
+            <mat-error
+              *ngIf="checkoutForm.get('ciudad')?.hasError('maxlength')"
+            >
+              Máximo 30 caracteres.
+            </mat-error>
+
+            <mat-error
+              *ngIf="checkoutForm.get('ciudad')?.hasError('pattern')"
+            >
+              Ingrese una ciudad válida.
+            </mat-error>
+
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width-field"
+          >
+
+            <mat-label>
+              Código Postal
+            </mat-label>
+
+            <input
+              matInput
+              formControlName="codigoPostal"
+              placeholder="15039"
+              maxlength="5"
+            >
+
+            <mat-error
+              *ngIf="checkoutForm.get('codigoPostal')?.hasError('required')"
+            >
+              Campo obligatorio.
+            </mat-error>
+
+            <mat-error
+              *ngIf="checkoutForm.get('codigoPostal')?.hasError('pattern')"
+            >
+              Solo debe contener números.
+            </mat-error>
+
+            <mat-error
+              *ngIf="
+                checkoutForm.get('codigoPostal')?.hasError('minlength')
+                ||
+                checkoutForm.get('codigoPostal')?.hasError('maxlength')
+              "
+            >
+              El código postal debe tener 5 dígitos.
+            </mat-error>
+
+          </mat-form-field>
+
+        </div>
+
+        <div class="stripe-card-container">
+
+          <label class="card-label">
+            Información de la tarjeta
+          </label>
+
+          <div
+            id="card-element"
+            #cardElement
+          ></div>
+
+          <div
+            *ngIf="paymentError"
+            class="payment-error-message"
+          >
+            {{ paymentError }}
+          </div>
+
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="pay-button"
+          [disabled]="
+            processing
+            || checkoutForm.invalid
+          "
+        >
+
+          <span *ngIf="!processing">
+
+            Pagar
+
+            {{
+              cartSubtotal
+              | currency:'S/':'symbol':'1.2-2'
+            }}
+
+          </span>
+
+          <mat-spinner
+            *ngIf="processing"
+            [diameter]="24"
+            class="button-spinner"
+          ></mat-spinner>
+
+        </button>
+
+      </form>
+
+      <div
+        *ngIf="paymentSuccess"
+        class="payment-success-section"
+      >
+
+        <h3 class="success-title">
+          ¡Pago Exitoso!
+        </h3>
+
+        <button
+          mat-raised-button
+          color="accent"
+          routerLink="/"
+        >
+          Continuar Comprando
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
