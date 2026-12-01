@@ -1,5 +1,4 @@
 export const environment = {
   production: true,
-  // Reemplaza <tu-backend> por el nombre de tu Azure App Service cuando lo crees
-  apiUrl: 'https://<tu-backend>.azurewebsites.net/api'
+  apiUrl: 'https://libreriahuber-egbqchcqdfbhejby.westus-01.azurewebsites.net/api'
 };
